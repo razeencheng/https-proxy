@@ -825,6 +825,333 @@
             color: var(--text-muted);
             font-size: 13px;
         }
+
+        /* ── Routing Management Page ── */
+        .rt-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 1024px) {
+            .rt-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .rt-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+        .rt-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .rt-badge.success { background: var(--success-bg); color: var(--success); }
+        .rt-badge.warning { background: rgba(245, 158, 11, 0.14); color: var(--warning); }
+        .rt-badge.danger { background: var(--danger-bg); color: var(--danger); }
+        .rt-badge.info { background: rgba(56, 189, 248, 0.14); color: var(--download); }
+        .rt-badge.accent { background: var(--accent-glow); color: var(--accent-light); }
+        .rt-badge.purple { background: rgba(192, 132, 252, 0.14); color: #c084fc; }
+        .rt-badge.neutral { background: var(--bg-elevated); color: var(--text-secondary); }
+
+        .rt-btn {
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.18s;
+            white-space: nowrap;
+            font-family: inherit;
+        }
+        .rt-btn:hover { border-color: var(--accent); color: var(--accent-light); }
+        .rt-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .rt-btn.primary:hover { background: var(--accent-light); border-color: var(--accent-light); color: #fff; }
+        .rt-btn.sm { height: 28px; padding: 0 10px; font-size: 12px; }
+        .rt-btn.danger-ghost { background: transparent; border-color: transparent; color: var(--text-muted); }
+        .rt-btn.danger-ghost:hover { background: var(--danger-bg); border-color: rgba(239, 68, 68, 0.3); color: var(--danger); }
+
+        .rt-upstream-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+        @media (max-width: 920px) {
+            .rt-upstream-grid { grid-template-columns: 1fr; }
+        }
+        .rt-upstream-card {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .rt-upstream-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .rt-upstream-tag {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .rt-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            flex-shrink: 0;
+        }
+        .rt-dot.warn { background: var(--warning); }
+        .rt-dot.err { background: var(--danger); }
+        .rt-meta {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 4px 12px;
+            font-size: 12px;
+        }
+        .rt-meta dt { color: var(--text-muted); }
+        .rt-meta dd {
+            color: var(--text-secondary);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .rt-probe-box {
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .rt-probe-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .rt-upstream-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: auto;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+        .rt-input, .rt-select, .rt-textarea {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 0 12px;
+            height: 34px;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+        }
+        .rt-input:focus, .rt-select:focus, .rt-textarea:focus { border-color: var(--accent); }
+        .rt-textarea {
+            height: auto;
+            padding: 10px 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            resize: vertical;
+            width: 100%;
+        }
+        .rt-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .rt-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .rt-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+        .rt-sim-result {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            font-size: 13px;
+        }
+        .rt-table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .rt-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .rt-table th {
+            text-align: left;
+            padding: 10px 14px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+        .rt-table td {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        .rt-table tr:last-child td { border-bottom: none; }
+        .rt-table tbody tr:hover { background: var(--bg-card-hover); }
+        .rt-table tbody tr.rt-disabled { opacity: 0.5; }
+        .rt-switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+        }
+        .rt-switch input { opacity: 0; width: 0; height: 0; }
+        .rt-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            transition: 0.2s;
+        }
+        .rt-slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 2px;
+            bottom: 2px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            transition: 0.2s;
+        }
+        .rt-switch input:checked + .rt-slider { background: var(--accent); border-color: var(--accent); }
+        .rt-switch input:checked + .rt-slider:before { transform: translateX(16px); background: #fff; }
+        .rt-modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 7, 14, 0.72);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 250;
+            padding: 20px;
+        }
+        .rt-modal-bg.open { display: flex; }
+        .rt-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 560px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+        }
+        .rt-modal-head {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        .rt-modal-body {
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .rt-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .rt-field { display: flex; flex-direction: column; gap: 6px; }
+        .rt-field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+        .rt-modal-foot {
+            padding: 14px 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            background: var(--bg-secondary);
+        }
+        .rt-preview {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .rt-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--success);
+            color: var(--text-primary);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            transform: translateY(12px);
+            pointer-events: none;
+            transition: all 0.25s;
+            z-index: 300;
+        }
+        .rt-toast.err { border-color: var(--danger); }
+        .rt-toast.show { opacity: 1; transform: translateY(0); }
     </style>
 </head>
 
@@ -835,6 +1162,7 @@
             <div class="nav-tabs">
                 <button class="nav-tab active" data-page="overview" onclick="switchPage('overview', this)">总览报表</button>
                 <button class="nav-tab" data-page="regions" onclick="switchPage('regions', this)">地区分布</button>
+                <button class="nav-tab" data-page="routing" onclick="switchPage('routing', this)">分流路由</button>
             </div>
         </div>
         <div class="header-right">
@@ -1014,7 +1342,211 @@
                 <div id="country-list"></div>
             </div>
         </div>
+
+        <!-- Routing Page -->
+        <div class="page" id="page-routing">
+            <div class="rt-kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">上游出口节点</span>
+                        <span class="rt-badge neutral">config.json 托管</span>
+                    </div>
+                    <div class="kpi-value" id="rtKpiUpstreams" style="color:var(--accent-light);">–</div>
+                    <div class="kpi-sub">支持 SOCKS5 家宽 + 同款 https-proxy 级联</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">分流规则</span>
+                        <span class="rt-badge success" id="rtRevBadge">Rev #0</span>
+                    </div>
+                    <div class="kpi-value" id="rtKpiRules">–</div>
+                    <div class="kpi-sub" id="rtKpiRulesSub">SQLite 持久化 · 修改即热生效</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">容错防泄漏策略</span>
+                        <span class="rt-badge danger">Fail-Closed</span>
+                    </div>
+                    <div class="kpi-value" style="font-size:18px;padding-top:4px;color:var(--success);">严禁回退机房 IP</div>
+                    <div class="kpi-sub" id="rtKpiPolicySub">最大级联跳数: 3 · 远端 DNS 解析</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-top">
+                        <span class="kpi-label">今日上游总流量</span>
+                        <span class="rt-badge info">按出口计量</span>
+                    </div>
+                    <div class="kpi-value" id="rtKpiTraffic" style="color:var(--download);">–</div>
+                    <div class="kpi-sub" id="rtKpiTrafficSub">今日直连流量: –</div>
+                </div>
+            </div>
+
+            <!-- Upstream Outbounds -->
+            <div class="rt-card">
+                <div class="section-header">
+                    <div class="section-title-wrap">
+                        <span class="section-title">上游出口节点 (SOCKS5 / https-proxy)</span>
+                        <span class="section-hint">地址、密码与证书路径仅在服务端 config.json 配置（前端脱敏只读）</span>
+                    </div>
+                    <div class="rt-group">
+                        <button class="rt-btn sm" onclick="probeAllRoutingOutbounds()">↻ 全部探测</button>
+                    </div>
+                </div>
+                <div class="rt-upstream-grid" id="rtUpstreamGrid">
+                    <div class="empty-state">加载中...</div>
+                </div>
+            </div>
+
+            <!-- Route Match Simulator -->
+            <div class="rt-card">
+                <div class="section-header" style="margin-bottom:12px;">
+                    <div class="section-title-wrap">
+                        <span class="section-title">规则命中测试</span>
+                        <span class="section-hint">实时查询服务端当前内存路由表的决策结果</span>
+                    </div>
+                </div>
+                <div class="rt-group">
+                    <input type="text" id="rtSimTarget" class="rt-input rt-mono" style="flex:1;min-width:240px;"
+                        placeholder="输入域名或 IP，例如 api.openai.com、chatgpt.com、104.18.0.1"
+                        onkeydown="if(event.key==='Enter') runRoutingMatchTest()">
+                    <select id="rtSimProto" class="rt-select" onchange="runRoutingMatchTest()">
+                        <option value="tcp">TCP CONNECT</option>
+                        <option value="udp">HTTP/3 MASQUE UDP</option>
+                    </select>
+                    <button class="rt-btn primary" onclick="runRoutingMatchTest()">测试匹配</button>
+                </div>
+                <div class="rt-sim-result" id="rtSimResult" style="display:none;"></div>
+            </div>
+
+            <!-- Rules Table -->
+            <div class="rt-card">
+                <div class="section-header">
+                    <div class="section-title-wrap">
+                        <span class="section-title">分流规则列表</span>
+                        <span class="section-hint">优先级：精确域名 &gt; 域名后缀（最长匹配） &gt; 关键词 &gt; IP/CIDR；客户端需传域名（远端 DNS）以命中域名规则，纯 IP 请求请配置 CIDR</span>
+                    </div>
+                    <div class="rt-group">
+                        <button class="rt-btn" onclick="openRtBatchModal()">批量粘贴导入</button>
+                        <button class="rt-btn primary" onclick="openRtAddModal()">+ 添加规则</button>
+                    </div>
+                </div>
+
+                <div class="rt-toolbar">
+                    <div class="rt-group">
+                        <input type="text" id="rtRuleSearch" class="rt-input" style="width:220px;"
+                            placeholder="搜索域名 / IP / 备注..." oninput="renderRoutingRules()">
+                        <select id="rtFilterOutbound" class="rt-select" onchange="renderRoutingRules()">
+                            <option value="">全部出口</option>
+                        </select>
+                        <select id="rtFilterType" class="rt-select" onchange="renderRoutingRules()">
+                            <option value="">全部类型</option>
+                            <option value="domain_suffix">域名后缀</option>
+                            <option value="domain">精确域名</option>
+                            <option value="domain_keyword">关键词</option>
+                            <option value="cidr">IP / CIDR</option>
+                        </select>
+                    </div>
+                    <span class="section-hint" id="rtFilteredCount"></span>
+                </div>
+
+                <div class="rt-table-wrap">
+                    <table class="rt-table">
+                        <thead>
+                            <tr>
+                                <th style="width:68px;">启用</th>
+                                <th style="width:110px;">匹配类型</th>
+                                <th>域名 / IP / CIDR</th>
+                                <th style="width:185px;">目标出口</th>
+                                <th>备注 / 服务名</th>
+                                <th style="width:155px;">更新时间</th>
+                                <th style="width:80px;text-align:right;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rtRulesTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
+
+    <!-- Modal: Add Single Routing Rule -->
+    <div class="rt-modal-bg" id="rtAddModal">
+        <div class="rt-modal">
+            <div class="rt-modal-head">
+                <span>添加分流规则</span>
+                <button class="icon-btn" style="height:28px;min-width:28px;" onclick="closeRtModal('rtAddModal')">✕</button>
+            </div>
+            <div class="rt-modal-body">
+                <div class="rt-form-row">
+                    <div class="rt-field">
+                        <label>匹配类型</label>
+                        <select id="rtAddType" class="rt-select">
+                            <option value="domain_suffix">域名后缀（匹配根域名与子域名）</option>
+                            <option value="domain">精确域名</option>
+                            <option value="domain_keyword">域名关键词</option>
+                            <option value="cidr">IP / CIDR 网段</option>
+                        </select>
+                    </div>
+                    <div class="rt-field">
+                        <label>目标出口</label>
+                        <select id="rtAddOutbound" class="rt-select"></select>
+                    </div>
+                </div>
+                <div class="rt-field">
+                    <label>域名 / IP / CIDR</label>
+                    <input type="text" id="rtAddValue" class="rt-input rt-mono" placeholder="如：openai.com 或 104.18.0.0/16">
+                </div>
+                <div class="rt-field">
+                    <label>备注 / 服务名（可选）</label>
+                    <input type="text" id="rtAddNote" class="rt-input" placeholder="如：ChatGPT App">
+                </div>
+            </div>
+            <div class="rt-modal-foot">
+                <button class="rt-btn" onclick="closeRtModal('rtAddModal')">取消</button>
+                <button class="rt-btn primary" onclick="submitRtAddRule()">保存并热生效</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Batch Import Routing Rules -->
+    <div class="rt-modal-bg" id="rtBatchModal">
+        <div class="rt-modal">
+            <div class="rt-modal-head">
+                <span>批量导入域名 / IP 规则</span>
+                <button class="icon-btn" style="height:28px;min-width:28px;" onclick="closeRtModal('rtBatchModal')">✕</button>
+            </div>
+            <div class="rt-modal-body">
+                <div class="rt-form-row">
+                    <div class="rt-field">
+                        <label>统一目标出口</label>
+                        <select id="rtBatchOutbound" class="rt-select"></select>
+                    </div>
+                    <div class="rt-field">
+                        <label>统一备注（可选）</label>
+                        <input type="text" id="rtBatchNote" class="rt-input" placeholder="如：AI 服务批量导入">
+                    </div>
+                </div>
+                <div class="rt-field">
+                    <label>每行一条（自动识别 .后缀 / 精确域名 / IP / CIDR，支持 # 注释）</label>
+                    <textarea id="rtBatchInput" class="rt-textarea" rows="6" oninput="updateRtBatchPreview()"
+                        placeholder=".openai.com&#10;chatgpt.com&#10;api.anthropic.com&#10;104.18.0.0/16"></textarea>
+                </div>
+                <div class="rt-field">
+                    <label>自动识别预览</label>
+                    <div class="rt-preview" id="rtBatchPreview"></div>
+                </div>
+                <div class="rt-field" id="rtBatchErrorsWrap" style="display:none;">
+                    <label style="color:var(--danger);">解析失败行（请修正后重新导入）</label>
+                    <div class="rt-preview" id="rtBatchErrors" style="border-color:rgba(239,68,68,0.45);color:var(--danger);"></div>
+                </div>
+            </div>
+            <div class="rt-modal-foot">
+                <button class="rt-btn" onclick="closeRtModal('rtBatchModal')">取消</button>
+                <button class="rt-btn primary" onclick="submitRtBatchImport()">导入并热生效</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="rt-toast" id="rtToast"><span id="rtToastMsg"></span></div>
 
     <script>
         // ── Date Helpers ──
@@ -1334,10 +1866,16 @@
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
             document.getElementById('page-' + page).classList.add('active');
             btn.classList.add('active');
+            const filterBar = document.querySelector('.filter-bar');
+            if (filterBar) {
+                filterBar.style.display = (page === 'routing') ? 'none' : '';
+            }
             if (page === 'regions') {
                 if (!leafletMap) initMap();
                 setTimeout(() => { if (leafletMap) leafletMap.invalidateSize(); }, 50);
                 loadCountries();
+            } else if (page === 'routing') {
+                loadRoutingAll();
             } else {
                 loadTrends();
             }
@@ -1798,8 +2336,533 @@
             });
         }
 
+        // ── Routing Management Logic ──
+        let rtState = {
+            revision: 0,
+            defaultOutbound: 'direct',
+            maxHops: 3,
+            outbounds: [],
+            rules: []
+        };
+        const rtRowBusy = new Set();
+        const rtProbingTags = new Set();
+
+        const rtTypeLabels = {
+            domain: { text: '精确域名', cls: 'info' },
+            domain_suffix: { text: '域名后缀', cls: 'accent' },
+            domain_keyword: { text: '关键词', cls: 'purple' },
+            cidr: { text: 'IP / CIDR', cls: 'warning' }
+        };
+
+        function showRtToast(msg, isErr) {
+            const el = document.getElementById('rtToast');
+            document.getElementById('rtToastMsg').textContent = (isErr ? '✕ ' : '✓ ') + msg;
+            el.classList.toggle('err', !!isErr);
+            el.classList.add('show');
+            clearTimeout(window._rtToastTimer);
+            window._rtToastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+        }
+
+        async function rtFetchAPI(url, opts) {
+            try {
+                const reqOpts = Object.assign({}, opts);
+                const method = (reqOpts.method || 'GET').toUpperCase();
+                if (method !== 'GET' && method !== 'HEAD') {
+                    reqOpts.headers = Object.assign({ 'X-Requested-With': 'fetch' }, reqOpts.headers || {});
+                }
+                const res = await fetch(url, reqOpts);
+                const json = await res.json();
+                if (!json.success) {
+                    showRtToast(json.error || ('请求失败: HTTP ' + res.status), true);
+                    return null;
+                }
+                return json.data;
+            } catch (e) {
+                showRtToast('网络错误: ' + e.message, true);
+                return null;
+            }
+        }
+
+        async function loadRoutingAll() {
+            const [obData, ruleData] = await Promise.all([
+                rtFetchAPI('/api/v2/routing/outbounds'),
+                rtFetchAPI('/api/v2/routing/rules')
+            ]);
+            if (obData) {
+                rtState.revision = obData.revision || 0;
+                rtState.defaultOutbound = obData.default_outbound || 'direct';
+                rtState.maxHops = obData.max_hops || 3;
+                rtState.outbounds = obData.outbounds || [];
+            }
+            if (ruleData) {
+                rtState.revision = ruleData.revision || rtState.revision;
+                rtState.rules = ruleData.rules || [];
+            }
+            renderRoutingOverview();
+            renderRoutingOutbounds();
+            populateRoutingOutboundSelects();
+            renderRoutingRules();
+        }
+
+        function renderRoutingOverview() {
+            const upstreams = rtState.outbounds.filter(o => o.type !== 'direct');
+            const direct = rtState.outbounds.find(o => o.type === 'direct');
+            const enabledCount = rtState.rules.filter(r => r.enabled).length;
+
+            document.getElementById('rtKpiUpstreams').innerHTML =
+                upstreams.length + ' <span style="font-size:13px;font-weight:500;color:var(--text-muted);">+ 1 direct</span>';
+            document.getElementById('rtRevBadge').textContent = 'Rev #' + rtState.revision;
+            document.getElementById('rtKpiRules').innerHTML =
+                enabledCount + ' <span style="font-size:13px;font-weight:500;color:var(--text-muted);">/ ' + rtState.rules.length + ' 条</span>';
+            document.getElementById('rtKpiRulesSub').textContent =
+                '已启用 ' + enabledCount + ' 条，禁用 ' + (rtState.rules.length - enabledCount) + ' 条';
+            document.getElementById('rtKpiPolicySub').textContent =
+                '默认出口: ' + rtState.defaultOutbound + ' · 最大级联跳数: ' + rtState.maxHops;
+
+            let upBytes = 0;
+            upstreams.forEach(o => {
+                if (o.traffic) upBytes += (o.traffic.upload || 0) + (o.traffic.download || 0);
+            });
+            const directBytes = direct && direct.traffic ? ((direct.traffic.upload || 0) + (direct.traffic.download || 0)) : 0;
+            document.getElementById('rtKpiTraffic').textContent = formatBytes(upBytes);
+            document.getElementById('rtKpiTrafficSub').textContent = '今日直连流量: ' + formatBytes(directBytes);
+        }
+
+        function renderProbeHTML(o) {
+            if (o.type === 'direct') {
+                return `
+                    <div class="rt-probe-row"><span>今日流量</span><span class="rt-mono">${formatBytes((o.traffic.upload || 0) + (o.traffic.download || 0))}</span></div>
+                    <div class="rt-probe-row"><span>今日连接数</span><span class="rt-mono">${(o.traffic.conn_count || 0).toLocaleString()}</span></div>
+                `;
+            }
+            const p = o.last_probe;
+            if (!p) {
+                return `
+                    <div class="rt-probe-row"><span>状态探测</span><span style="color:var(--text-muted);">点击右下角按钮探测 TCP + UDP</span></div>
+                    <div class="rt-probe-row"><span>今日流量</span><span class="rt-mono">${formatBytes((o.traffic.upload || 0) + (o.traffic.download || 0))} (${o.traffic.conn_count || 0} 连接)</span></div>
+                `;
+            }
+            const tcpLabel = o.type === 'https-proxy' ? 'mTLS TCP' : 'SOCKS5 TCP';
+            const udpLabel = o.type === 'https-proxy' ? 'HTTP/3 MASQUE' : 'UDP ASSOCIATE';
+            return `
+                <div class="rt-probe-row"><span>${tcpLabel}</span>${
+                    p.tcp_ok
+                        ? `<strong style="color:var(--success);">✓ ${p.tcp_latency_ms} ms</strong>`
+                        : `<strong style="color:var(--danger);">✕ ${escapeHTML(p.tcp_error || '失败')}</strong>`
+                }</div>
+                <div class="rt-probe-row"><span>${udpLabel}</span>${
+                    p.udp_ok
+                        ? `<strong style="color:var(--success);">✓ 支持 (${p.udp_latency_ms} ms)</strong>`
+                        : `<strong style="color:var(--warning);">✕ ${escapeHTML(p.udp_error || '不支持')}</strong>`
+                }</div>
+                ${p.detail ? `<div class="rt-probe-row"><span>详情</span><span class="rt-mono">${escapeHTML(p.detail)}</span></div>` : ''}
+            `;
+        }
+
+        function renderRoutingOutbounds() {
+            const grid = document.getElementById('rtUpstreamGrid');
+            if (!rtState.outbounds || rtState.outbounds.length === 0) {
+                grid.innerHTML = '<div class="empty-state">尚未初始化路由管理器</div>';
+                return;
+            }
+            const nonDirect = rtState.outbounds.filter(o => o.type !== 'direct');
+            let hintBanner = '';
+            if (nonDirect.length === 0) {
+                hintBanner = `<div class="rt-upstream-card" style="grid-column:1/-1;border-style:dashed;">
+                    <div style="font-size:13px;font-weight:600;">尚未在 config.json 中配置上游家宽 / 级联节点</div>
+                    <div style="font-size:12px;color:var(--text-secondary);">请在服务端 <span class="rt-mono">config.json</span> 中添加 <span class="rt-mono">upstreams</span>（支持 <span class="rt-mono">type: "socks5"</span> 商业家宽与 <span class="rt-mono">type: "https-proxy"</span> 同款级联转发）并重启服务后，即可在此管理分流域名与 IP。</div>
+                </div>`;
+            }
+            grid.innerHTML = hintBanner + rtState.outbounds.map(o => {
+                let typeBadge = '<span class="rt-badge neutral">内置直连</span>';
+                let dotCls = '';
+                if (o.type === 'socks5') {
+                    typeBadge = '<span class="rt-badge accent">SOCKS5 家宽</span>';
+                    if (o.udp_policy === 'reject') dotCls = 'warn';
+                } else if (o.type === 'https-proxy') {
+                    typeBadge = '<span class="rt-badge info">HTTPS-PROXY 级联</span>';
+                }
+                if (o.last_probe && !o.last_probe.tcp_ok) dotCls = 'err';
+                const defaultPill = o.is_default ? '<span class="rt-badge success" style="margin-left:4px;">默认出口</span>' : '';
+
+                const udpDesc = o.type === 'direct'
+                    ? escapeHTML(o.udp_mode || 'system')
+                    : (o.udp_policy === 'reject'
+                        ? '<span style="color:var(--warning);">reject (阻断UDP防泄漏)</span>'
+                        : '<span style="color:var(--success);">proxy (' + escapeHTML(o.type === 'https-proxy' ? (o.udp_mode || 'masque-bind') : 'UDP ASSOCIATE') + ')</span>');
+
+                return `
+                    <div class="rt-upstream-card">
+                        <div class="rt-upstream-head">
+                            <span class="rt-upstream-tag"><span class="rt-dot ${dotCls}"></span>${escapeHTML(o.tag)}${defaultPill}</span>
+                            ${typeBadge}
+                        </div>
+                        <dl class="rt-meta">
+                            <dt>${o.type === 'direct' ? 'TCP 协议栈' : '上游地址'}</dt>
+                            <dd title="${escapeHTML(o.address || '')}">${escapeHTML(o.address || '–')}</dd>
+                            <dt>鉴权方式</dt>
+                            <dd>${escapeHTML(o.auth_summary || '–')}</dd>
+                            <dt>UDP 策略</dt>
+                            <dd>${udpDesc}</dd>
+                            <dt>私网拦截</dt>
+                            <dd>${o.block_private ? '已开启 (防内网 SSRF)' : '允许私网'}</dd>
+                        </dl>
+                        <div class="rt-probe-box" id="rt-probe-${escapeHTML(o.tag)}">${renderProbeHTML(o)}</div>
+                        <div class="rt-upstream-foot">
+                            <span>已关联 <strong>${o.rule_count || 0}</strong> 条启用规则</span>
+                            ${o.type === 'direct'
+                                ? (o.is_default ? '<span class="rt-badge success">默认兜底</span>' : '<span class="rt-badge neutral">直连节点</span>')
+                                : `<button class="rt-btn sm" data-probe-tag="${escapeHTML(o.tag)}" ${rtProbingTags.has(o.tag) ? 'disabled' : ''}>${rtProbingTags.has(o.tag) ? '探测中...' : (o.type === 'https-proxy' ? '探测 TCP + H3' : '探测 TCP + UDP')}</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('rtUpstreamGrid').addEventListener('click', function (e) {
+            const btn = e.target.closest('button[data-probe-tag]');
+            if (btn && !btn.disabled) {
+                probeRoutingOutbound(btn.getAttribute('data-probe-tag'));
+            }
+        });
+
+        async function probeRoutingOutbound(tag) {
+            if (!tag || rtProbingTags.has(tag)) return;
+            rtProbingTags.add(tag);
+            renderRoutingOutbounds();
+            const box = document.getElementById('rt-probe-' + tag);
+            if (box) {
+                box.innerHTML = '<div class="rt-probe-row"><span>正在探测 TCP + UDP 连通性...</span><span class="rt-mono">...</span></div>';
+            }
+            try {
+                const data = await rtFetchAPI('/api/v2/routing/outbounds/test', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tag })
+                });
+                if (data) {
+                    const target = rtState.outbounds.find(o => o.tag === tag);
+                    if (target) target.last_probe = data;
+                    showRtToast(tag + ' 探测完成：TCP ' + (data.tcp_ok ? 'OK (' + data.tcp_latency_ms + 'ms)' : '失败') +
+                        ' · UDP ' + (data.udp_ok ? '支持 (' + data.udp_latency_ms + 'ms)' : '不可用'));
+                }
+            } finally {
+                rtProbingTags.delete(tag);
+                renderRoutingOutbounds();
+            }
+        }
+
+        async function probeAllRoutingOutbounds() {
+            const tags = rtState.outbounds.filter(o => o.type !== 'direct').map(o => o.tag);
+            if (tags.length === 0) {
+                showRtToast('暂无已配置的上游节点可探测', true);
+                return;
+            }
+            await Promise.all(tags.map(t => probeRoutingOutbound(t)));
+        }
+
+        function populateRoutingOutboundSelects() {
+            const filterSel = document.getElementById('rtFilterOutbound');
+            const prevFilter = filterSel.value;
+            const optsAll = '<option value="">全部出口</option>' +
+                rtState.outbounds.map(o => `<option value="${escapeHTML(o.tag)}">${escapeHTML(o.tag)} (${escapeHTML(o.type)})</option>`).join('');
+            filterSel.innerHTML = optsAll;
+            filterSel.value = prevFilter;
+
+            const modalOpts = rtState.outbounds.map(o => {
+                const desc = o.type === 'socks5'
+                    ? (o.udp_policy === 'reject' ? 'SOCKS5 · 仅TCP' : 'SOCKS5 · TCP+UDP')
+                    : (o.type === 'https-proxy' ? 'https-proxy · mTLS+MASQUE' : '本机直连');
+                return `<option value="${escapeHTML(o.tag)}">${escapeHTML(o.tag)} (${desc})</option>`;
+            }).join('');
+
+            const syncModalSelect = (modalId, selectId) => {
+                const modal = document.getElementById(modalId);
+                const sel = document.getElementById(selectId);
+                if (!sel) return;
+                // Do not overwrite user's in-progress selection while modal is open
+                if (modal && modal.classList.contains('open') && sel.options.length > 0) return;
+                const prev = sel.value;
+                sel.innerHTML = modalOpts;
+                if (prev && Array.from(sel.options).some(opt => opt.value === prev)) {
+                    sel.value = prev;
+                }
+            };
+            syncModalSelect('rtAddModal', 'rtAddOutbound');
+            syncModalSelect('rtBatchModal', 'rtBatchOutbound');
+        }
+
+        function renderRoutingRules() {
+            const q = (document.getElementById('rtRuleSearch').value || '').trim().toLowerCase();
+            const outF = document.getElementById('rtFilterOutbound').value;
+            const typeF = document.getElementById('rtFilterType').value;
+
+            const filtered = rtState.rules.filter(r => {
+                if (outF && r.outbound !== outF) return false;
+                if (typeF && r.type !== typeF) return false;
+                if (q && !r.value.toLowerCase().includes(q) && !(r.note || '').toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            document.getElementById('rtFilteredCount').textContent = '显示 ' + filtered.length + ' / ' + rtState.rules.length + ' 条';
+            const tbody = document.getElementById('rtRulesTbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="empty-state">暂无分流规则，点击右上角「+ 添加规则」或「批量粘贴导入」</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                const tl = rtTypeLabels[r.type] || { text: escapeHTML(r.type), cls: 'neutral' };
+                const busy = rtRowBusy.has(r.id);
+                const obOpts = rtState.outbounds.map(o =>
+                    `<option value="${escapeHTML(o.tag)}" ${o.tag === r.outbound ? 'selected' : ''}>${escapeHTML(o.tag)}</option>`
+                ).join('');
+                const missingOpt = rtState.outbounds.some(o => o.tag === r.outbound)
+                    ? ''
+                    : `<option value="${escapeHTML(r.outbound)}" selected>${escapeHTML(r.outbound)} (未配置)</option>`;
+
+                return `
+                    <tr class="${r.enabled ? '' : 'rt-disabled'}">
+                        <td>
+                            <label class="rt-switch">
+                                <input type="checkbox" ${r.enabled ? 'checked' : ''} ${busy ? 'disabled' : ''} onchange="updateRoutingRuleField(${r.id}, {enabled: this.checked})">
+                                <span class="rt-slider"></span>
+                            </label>
+                        </td>
+                        <td><span class="rt-badge ${tl.cls}">${escapeHTML(tl.text)}</span></td>
+                        <td class="rt-mono" style="font-weight:600;">${escapeHTML(r.value)}</td>
+                        <td>
+                            <select class="rt-select rt-mono" style="height:28px;font-size:12px;" ${busy ? 'disabled' : ''} onchange="updateRoutingRuleField(${r.id}, {outbound: this.value})">
+                                ${missingOpt}${obOpts}
+                            </select>
+                        </td>
+                        <td style="color:var(--text-secondary);">${escapeHTML(r.note || '–')}</td>
+                        <td class="rt-mono" style="font-size:11.5px;color:var(--text-muted);">${escapeHTML(r.updated_at || '')}</td>
+                        <td style="text-align:right;">
+                            <button class="rt-btn sm danger-ghost" ${busy ? 'disabled' : ''} onclick="deleteRoutingRule(${r.id})">删除</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function updateRoutingRuleField(id, patch) {
+            const existing = rtState.rules.find(r => r.id === id);
+            if (!existing || rtRowBusy.has(id)) return;
+            if (patch.enabled === false && existing.enabled) {
+                if (!confirm(`确定禁用规则「${existing.value}」(出口: ${existing.outbound}) 吗？禁用后匹配流量将回落至默认出口。`)) {
+                    renderRoutingRules();
+                    return;
+                }
+            }
+            const payload = {
+                type: patch.type !== undefined ? patch.type : existing.type,
+                value: patch.value !== undefined ? patch.value : existing.value,
+                outbound: patch.outbound !== undefined ? patch.outbound : existing.outbound,
+                enabled: patch.enabled !== undefined ? patch.enabled : existing.enabled,
+                note: patch.note !== undefined ? patch.note : existing.note,
+                expected_updated_at: existing.updated_at || ''
+            };
+            rtRowBusy.add(id);
+            renderRoutingRules();
+            try {
+                const data = await rtFetchAPI('/api/v2/routing/rules/' + id, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (data && data.rule) {
+                    const idx = rtState.rules.findIndex(r => r.id === id);
+                    if (idx >= 0) rtState.rules[idx] = data.rule;
+                    rtState.revision = data.revision || rtState.revision;
+                    showRtToast('规则已更新并热生效 (Rev #' + data.revision + ')');
+                    await loadRoutingAll();
+                } else {
+                    await loadRoutingAll();
+                }
+            } finally {
+                rtRowBusy.delete(id);
+                renderRoutingRules();
+            }
+        }
+
+        async function deleteRoutingRule(id) {
+            const existing = rtState.rules.find(r => r.id === id);
+            if (!existing || rtRowBusy.has(id)) return;
+            if (!confirm(`确定删除规则「${existing.value}」(出口: ${existing.outbound}) 吗？删除后匹配流量将回落至默认出口。`)) {
+                return;
+            }
+            rtRowBusy.add(id);
+            renderRoutingRules();
+            try {
+                const data = await rtFetchAPI('/api/v2/routing/rules/' + id, { method: 'DELETE' });
+                if (data) {
+                    showRtToast('规则已删除并热生效 (Rev #' + data.revision + ')');
+                    await loadRoutingAll();
+                }
+            } finally {
+                rtRowBusy.delete(id);
+                renderRoutingRules();
+            }
+        }
+
+        function openRtAddModal() {
+            document.getElementById('rtAddValue').value = '';
+            document.getElementById('rtAddNote').value = '';
+            document.getElementById('rtAddModal').classList.add('open');
+            setTimeout(() => document.getElementById('rtAddValue').focus(), 50);
+        }
+
+        function openRtBatchModal() {
+            document.getElementById('rtBatchInput').value = '';
+            document.getElementById('rtBatchNote').value = '';
+            document.getElementById('rtBatchErrorsWrap').style.display = 'none';
+            document.getElementById('rtBatchErrors').innerHTML = '';
+            updateRtBatchPreview();
+            document.getElementById('rtBatchModal').classList.add('open');
+            setTimeout(() => document.getElementById('rtBatchInput').focus(), 50);
+        }
+
+        function closeRtModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        async function submitRtAddRule() {
+            const type = document.getElementById('rtAddType').value;
+            const outbound = document.getElementById('rtAddOutbound').value;
+            const value = document.getElementById('rtAddValue').value.trim();
+            const note = document.getElementById('rtAddNote').value.trim();
+            if (!value) {
+                showRtToast('请输入域名或 IP/CIDR', true);
+                return;
+            }
+            const data = await rtFetchAPI('/api/v2/routing/rules', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ type, value, outbound, note, enabled: true })
+            });
+            if (data) {
+                closeRtModal('rtAddModal');
+                showRtToast('规则已添加并热生效 (Rev #' + data.revision + ')');
+                await loadRoutingAll();
+            }
+        }
+
+        function updateRtBatchPreview() {
+            const raw = document.getElementById('rtBatchInput').value || '';
+            const box = document.getElementById('rtBatchPreview');
+            const items = [];
+            for (const rawLine of raw.split(/\r?\n/)) {
+                let line = rawLine.replace(/#.*$/, '').trim().toLowerCase();
+                if (!line) continue;
+                line = line.replace(/^https?:\/\//, '').split('/')[0];
+                let type = 'domain';
+                if (rawLine.replace(/#.*$/, '').trim().includes('/') && !/^https?:\/\//i.test(rawLine.trim())) {
+                    type = 'cidr';
+                    line = rawLine.replace(/#.*$/, '').trim();
+                } else if (/^\d{1,3}(\.\d{1,3}){3}$/.test(line) || line.includes(':')) {
+                    type = 'cidr';
+                } else if (line.startsWith('*.') || line.startsWith('.')) {
+                    type = 'domain_suffix';
+                    line = line.replace(/^\*\./, '').replace(/^\./, '');
+                } else if (line.split('.').length <= 2) {
+                    type = 'domain_suffix';
+                }
+                items.push({ type, value: line });
+            }
+            if (items.length === 0) {
+                box.innerHTML = '<span style="color:var(--text-muted);">每行输入一个域名、.后缀、IP 或 CIDR，自动识别规则类型</span>';
+                return;
+            }
+            box.innerHTML = items.map(it => {
+                const tl = rtTypeLabels[it.type] || { text: it.type, cls: 'neutral' };
+                return `<div style="display:flex;align-items:center;gap:8px;"><span class="rt-badge ${tl.cls}">${tl.text}</span><span class="rt-mono">${escapeHTML(it.value)}</span></div>`;
+            }).join('');
+        }
+
+        async function submitRtBatchImport() {
+            const raw = document.getElementById('rtBatchInput').value || '';
+            const outbound = document.getElementById('rtBatchOutbound').value;
+            const note = document.getElementById('rtBatchNote').value.trim();
+            if (!raw.trim()) {
+                showRtToast('请先粘贴要导入的域名或 IP', true);
+                return;
+            }
+            const data = await rtFetchAPI('/api/v2/routing/rules', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ raw, outbound, note })
+            });
+            if (data) {
+                const errs = data.parse_errors || [];
+                if (errs.length > 0) {
+                    document.getElementById('rtBatchErrorsWrap').style.display = 'flex';
+                    document.getElementById('rtBatchErrors').innerHTML = errs.map(e => `<div class="rt-mono">${escapeHTML(e)}</div>`).join('');
+                    showRtToast(`部分失败：新增 ${data.inserted} 条，跳过 ${data.skipped} 条，解析失败 ${errs.length} 行`, true);
+                    if (data.inserted > 0) {
+                        await loadRoutingAll();
+                    }
+                    return;
+                }
+                closeRtModal('rtBatchModal');
+                showRtToast('批量导入完成：新增 ' + data.inserted + ' 条，跳过重复 ' + data.skipped + ' 条 (Rev #' + data.revision + ')');
+                await loadRoutingAll();
+            }
+        }
+
+        async function runRoutingMatchTest() {
+            const target = (document.getElementById('rtSimTarget').value || '').trim();
+            const proto = document.getElementById('rtSimProto').value;
+            const box = document.getElementById('rtSimResult');
+            if (!target) {
+                box.style.display = 'none';
+                return;
+            }
+            const data = await rtFetchAPI('/api/v2/routing/match?target=' + encodeURIComponent(target) + '&proto=' + encodeURIComponent(proto));
+            if (!data) return;
+
+            let actionHTML = '';
+            let dnsText = data.remote_dns ? '远端节点解析 DNS' : '本机 DNS 解析';
+            if (data.outbound_type === 'missing') {
+                actionHTML = `<span class="rt-badge danger">Fail-Closed 阻断（出口 ${escapeHTML(data.outbound)} 未配置）</span>`;
+            } else if (data.outbound_type === 'direct') {
+                actionHTML = proto === 'tcp'
+                    ? '<span class="rt-badge neutral">直连 TCP</span>'
+                    : '<span class="rt-badge neutral">直连 UDP</span>';
+            } else if (proto === 'tcp') {
+                const mode = data.outbound_type === 'https-proxy' ? 'mTLS CONNECT' : 'SOCKS5 CONNECT';
+                actionHTML = `<span class="rt-badge success">${mode} → ${escapeHTML(data.outbound)}</span>`;
+            } else if (data.udp_policy === 'reject') {
+                actionHTML = `<span class="rt-badge warning">阻断 UDP → 迫使回退 TCP (防泄漏)</span>`;
+            } else {
+                const mode = data.outbound_type === 'https-proxy' ? 'HTTP/3 MASQUE' : 'SOCKS5 UDP ASSOCIATE';
+                actionHTML = `<span class="rt-badge info">${mode} → ${escapeHTML(data.outbound)}</span>`;
+            }
+
+            const ruleHTML = data.matched && data.rule
+                ? `<span class="rt-badge ${(rtTypeLabels[data.rule.type] || {cls:'neutral'}).cls}">${escapeHTML((rtTypeLabels[data.rule.type] || {text:data.rule.type}).text)}: ${escapeHTML(data.rule.value)}</span>`
+                : '<span class="rt-badge neutral">未命中（走默认出口）</span>';
+            const resolvedHTML = data.resolved_ip
+                ? `<span><span style="color:var(--text-muted);font-size:12px;">解析 IP: </span><span class="rt-mono" style="font-size:12px;">${escapeHTML(data.resolved_ip)}</span></span>`
+                : '';
+
+            box.style.display = 'flex';
+            box.innerHTML = `
+                <span><span style="color:var(--text-muted);font-size:12px;">目标: </span><strong class="rt-mono">${escapeHTML(data.target)}</strong></span>
+                ${resolvedHTML}
+                <span><span style="color:var(--text-muted);font-size:12px;">规则: </span>${ruleHTML}</span>
+                <span><span style="color:var(--text-muted);font-size:12px;">动作: </span>${actionHTML}</span>
+                <span><span style="color:var(--text-muted);font-size:12px;">DNS: </span><span style="font-size:12px;color:var(--text-secondary);">${dnsText}</span></span>
+            `;
+        }
+
         // ── Orchestration ──
         async function refreshAll() {
+            if (state.page === 'routing') {
+                await loadRoutingAll();
+                return;
+            }
             renderFilterBar();
             const tasks = [loadOverview(), loadTrends(), loadDomains(), loadUsers()];
             if (state.page === 'regions') {

@@ -1,6 +1,8 @@
 {
   "server": {
     "port": 9443,
+    "log_level": "warn",
+    "enable_http2": true,
     "certificates": {
       "cert_path": "./conf/cert.pem",
       "key_path": "./conf/key.pem",
@@ -14,11 +16,31 @@
       "max_concurrent_conns": 1000,
       "enable_compression": true,
       "no_delay": true
+    },
+    "http3": {
+      "enabled": true,
+      "congestion_control": "bbr",
+      "bbr_profile": "high-loss",
+      "initial_packet_size": 1440,
+      "disable_pmtud": true,
+      "udp_idle_timeout": 120,
+      "allow_private_udp": false,
+      "max_incoming_streams": 1024,
+      "enable_tcp_connect": true
     }
   },
   "proxy": {
     "default_site": "https://www.lapo.it"
   },
+  "outbound": {
+    "dns_servers": []
+  },
+  "routing": {
+    "default_outbound": "direct",
+    "max_hops": 3,
+    "resolve_ip_for_cidr": false
+  },
+  "upstreams": [],
   "stats": {
     "enabled": true,
     "file_path": "./stats/user_stats.json",

@@ -14,6 +14,10 @@ HTTPS Proxy is a secure, certificate-based authentication proxy server for contr
 
 ## Features
 
+- ✅ **HTTP/3 MASQUE Full-Cone UDP (`connect-udp-bind` / RFC 9298)** with custom BBR High-Loss congestion control
+- ✅ **HTTP/3 TCP CONNECT (RFC 9114)** & **HTTP/2 CONNECT multiplexing (RFC 7540)** alongside 100% HTTP/1.1 compatibility
+- ✅ **Multi-outbound routing** (Direct, SOCKS5 with pipelined handshake & lazy warm pool, cascaded HTTPS proxy) for TCP & UDP
+- ✅ **Low-memory hot path** (SHA-256 cert verify cache, bucketed buffer pools, configurable `log_level`, lock-free UDP stats)
 - ✅ Client certificate-based authentication
 - ✅ TLS certificate chain verification against trusted CA
 - ✅ Certificate usage verification for client authentication
@@ -258,6 +262,10 @@ HTTPS 代理是一个安全的基于证书认证的代理服务器，用于控�
 
 ## 特性
 
+- ✅ **HTTP/3 MASQUE Full-Cone UDP（`connect-udp-bind` / RFC 9298）**，内置高丢包定制 BBR 拥塞控制
+- ✅ **HTTP/3 TCP CONNECT（RFC 9114）** 与 **HTTP/2 CONNECT 多路复用（RFC 7540）**，同时 100% 向下兼容 HTTP/1.1（含 Shadowrocket）
+- ✅ **多出站分流路由**（直连 / SOCKS5 流水线与懒热连接池 / 级联 HTTPS 代理），支持 TCP 与 UDP 规则分流及 Web 管理
+- ✅ **低内存高性能热路径**（SHA-256 证书验签缓存、分档缓冲池、日志分级、无锁 UDP 统计与并发限流）
 - ✅ 基于客户端证书的身份验证
 - ✅ 对受信任 CA 的 TLS 证书链验证
 - ✅ 针对客户端身份验证的证书用途验证

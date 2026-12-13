@@ -9,8 +9,10 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"net/url"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -22,6 +24,8 @@ type AdminServer struct {
 	Config       *Config
 	StatsManager *StatsManager
 	StatsDB      *StatsDB
+	Router       *RouteManager
+	Mux          *http.ServeMux
 	Server       *http.Server
 	Templates    *template.Template
 	CACertPool   *x509.CertPool
@@ -153,12 +157,53 @@ func NewAdminServer(config *Config, statsManager *StatsManager, statsDB ...*Stat
 			ClientAuth:   tls.RequireAndVerifyClientCert, // Require and verify client certificates
 			MinVersion:   tls.VersionTLS12,               // Minimum TLS 1.2
 		},
-		Handler: mux,
+		Handler: adminSecurityMiddleware(mux),
 	}
 
+	adminServer.Mux = mux
 	adminServer.Server = server
 
 	return adminServer, nil
+}
+
+// adminSecurityMiddleware enforces clickjacking headers and CSRF origin checks for all admin routes.
+func adminSecurityMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'")
+
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && r.Method != http.MethodOptions {
+			if err := verifyAdminCSRFOrigin(r); err != nil {
+				writeJSONResponse(w, WebResponse{Success: false, Error: err.Error()}, http.StatusForbidden)
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func verifyAdminCSRFOrigin(r *http.Request) error {
+	if sfs := strings.ToLower(strings.TrimSpace(r.Header.Get("Sec-Fetch-Site"))); sfs != "" {
+		if sfs != "same-origin" && sfs != "none" {
+			return fmt.Errorf("cross-site request blocked (Sec-Fetch-Site=%s)", sfs)
+		}
+	}
+	if origin := strings.TrimSpace(r.Header.Get("Origin")); origin != "" {
+		u, err := url.Parse(origin)
+		if err != nil || !strings.EqualFold(u.Host, r.Host) {
+			return fmt.Errorf("cross-origin request blocked")
+		}
+	}
+	return nil
+}
+
+// AttachRouter binds the RouteManager to the admin panel and registers v2 routing API routes.
+func (a *AdminServer) AttachRouter(rm *RouteManager) {
+	if a == nil || a.Mux == nil || rm == nil {
+		return
+	}
+	a.Router = rm
+	registerV2RoutingAPI(a.Mux, rm)
 }
 
 // calculateTimeElapsed is a helper function to calculate time differences

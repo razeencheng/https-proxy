@@ -9,17 +9,18 @@ import (
 // TrafficEvent is emitted asynchronously when a CONNECT tunnel closes or an HTTP
 // request is processed, carrying traffic metadata without blocking the proxy.
 type TrafficEvent struct {
-	Username     string
-	Domain       string
-	TargetIP     string
-	Upload       uint64
-	Download     uint64
-	ConnCount    int
-	RequestCount int
-	Timestamp    time.Time
-	Country      string
-	CountryName  string
-	Continent    string
+	Username             string
+	Domain               string
+	TargetIP             string
+	Upload               uint64
+	Download             uint64
+	ConnCount            int
+	SkipDefaultConnCount bool
+	RequestCount         int
+	Timestamp            time.Time
+	Country              string
+	CountryName          string
+	Continent            string
 }
 
 // bufferKey uniquely identifies an aggregation bucket.
@@ -86,7 +87,7 @@ func NewStatsCollector(db *StatsDB, geoIP *GeoIPService, flushSeconds int) *Stat
 // Record sends a TrafficEvent into the collector. Strictly non-blocking –
 // GeoIP lookup and aggregation happen on the background goroutine.
 func (sc *StatsCollector) Record(ev TrafficEvent) {
-	if ev.ConnCount == 0 && ev.RequestCount == 0 {
+	if !ev.SkipDefaultConnCount && ev.ConnCount == 0 && ev.RequestCount == 0 {
 		ev.ConnCount = 1
 	}
 	select {

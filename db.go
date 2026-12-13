@@ -47,7 +47,7 @@ func NewStatsDB(dbPath string) (*StatsDB, error) {
 	for _, pragma := range []string{
 		"PRAGMA journal_mode=WAL",
 		"PRAGMA synchronous=NORMAL",
-		"PRAGMA cache_size=-16000", // 16 MB page cache
+		"PRAGMA cache_size=-4000", // 4 MB page cache (safe for 1 GB VPS)
 		"PRAGMA busy_timeout=5000",
 		"PRAGMA temp_store=MEMORY",
 	} {
@@ -74,11 +74,11 @@ func NewStatsDB(dbPath string) (*StatsDB, error) {
 			u := url.URL{
 				Scheme:   "file",
 				Path:     filepath.ToSlash(absPath),
-				RawQuery: "_pragma=busy_timeout(5000)&_pragma=query_only(ON)&_pragma=cache_size(-8000)&_pragma=temp_store(MEMORY)",
+				RawQuery: "_pragma=busy_timeout(5000)&_pragma=query_only(ON)&_pragma=cache_size(-2000)&_pragma=temp_store(MEMORY)",
 			}
 			if rdb, err := sql.Open("sqlite", u.String()); err == nil {
-				rdb.SetMaxOpenConns(4)
-				rdb.SetMaxIdleConns(2)
+				rdb.SetMaxOpenConns(2)
+				rdb.SetMaxIdleConns(1)
 				if pingErr := rdb.Ping(); pingErr == nil {
 					sdb.readDB = rdb
 				} else {
@@ -180,6 +180,26 @@ func (s *StatsDB) initTables() error {
 		`CREATE TABLE IF NOT EXISTS retention_config (
 			key   TEXT PRIMARY KEY,
 			value TEXT
+		)`,
+		`CREATE TABLE IF NOT EXISTS routing_rules (
+			id         INTEGER PRIMARY KEY AUTOINCREMENT,
+			type       TEXT NOT NULL,
+			value      TEXT NOT NULL,
+			outbound   TEXT NOT NULL,
+			enabled    INTEGER NOT NULL DEFAULT 1,
+			note       TEXT NOT NULL DEFAULT '',
+			created_at TEXT NOT NULL,
+			updated_at TEXT NOT NULL,
+			UNIQUE(type, value)
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_routing_rules_outbound ON routing_rules(outbound)`,
+		`CREATE TABLE IF NOT EXISTS daily_outbound_stats (
+			date       TEXT NOT NULL,
+			outbound   TEXT NOT NULL,
+			upload     INTEGER DEFAULT 0,
+			download   INTEGER DEFAULT 0,
+			conn_count INTEGER DEFAULT 0,
+			PRIMARY KEY (date, outbound)
 		)`,
 	}
 	for _, stmt := range stmts {
@@ -1221,6 +1241,7 @@ func (s *StatsDB) CleanupOldData(minuteDays, hourlyDays, dailyDays int) {
 		if res, err := s.db.Exec(`DELETE FROM daily_country_stats WHERE date < ?`, dailyCutoff); err == nil {
 			delDailyCountry, _ = res.RowsAffected()
 		}
+		_, _ = s.db.Exec(`DELETE FROM daily_outbound_stats WHERE date < ?`, dailyCutoff)
 	}
 
 	totalDeleted := delMin + delHour + delDailyUser + delDailyDomain + delDailyCountry
@@ -1230,6 +1251,19 @@ func (s *StatsDB) CleanupOldData(minuteDays, hourlyDays, dailyDays int) {
 		_, _ = s.db.Exec(`PRAGMA incremental_vacuum(200)`)
 		_, _ = s.db.Exec(`PRAGMA wal_checkpoint(PASSIVE)`)
 	}
+}
+
+// HasAnyUsers reports whether user_stats already contains at least one row.
+// Used to prevent repeated legacy JSON migrations from double-counting on restart.
+func (s *StatsDB) HasAnyUsers() bool {
+	if s == nil || s.readDB == nil {
+		return false
+	}
+	var count int
+	if err := s.readDB.QueryRow(`SELECT COUNT(1) FROM user_stats LIMIT 1`).Scan(&count); err != nil {
+		return false
+	}
+	return count > 0
 }
 
 // MigrateFromJSON imports legacy JSON stats into SQLite.
@@ -1268,4 +1302,260 @@ func (s *StatsDB) MigrateFromJSON(userStats map[string]*UserStats) error {
 		return err
 	}
 	return s.loadDisabledUsersCache()
+}
+
+// RoutingRule represents a persisted server-side routing rule.
+type RoutingRule struct {
+	ID        int64  `json:"id"`
+	Type      string `json:"type"` // "domain", "domain_suffix", "domain_keyword", "cidr"
+	Value     string `json:"value"`
+	Outbound  string `json:"outbound"`
+	Enabled   bool   `json:"enabled"`
+	Note      string `json:"note"`
+	CreatedAt string `json:"created_at"`
+	UpdatedAt string `json:"updated_at"`
+}
+
+// OutboundTrafficSummary holds aggregated traffic counters for a single outbound tag.
+type OutboundTrafficSummary struct {
+	Upload    uint64 `json:"upload"`
+	Download  uint64 `json:"download"`
+	ConnCount uint64 `json:"conn_count"`
+}
+
+// ListRoutingRules returns all persisted routing rules ordered newest first.
+func (s *StatsDB) ListRoutingRules() ([]RoutingRule, error) {
+	rows, err := s.readDB.Query(`SELECT id, type, value, outbound, enabled, note, created_at, updated_at
+		FROM routing_rules ORDER BY id DESC`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make([]RoutingRule, 0)
+	for rows.Next() {
+		var r RoutingRule
+		var enabledInt int
+		if err := rows.Scan(&r.ID, &r.Type, &r.Value, &r.Outbound, &enabledInt, &r.Note, &r.CreatedAt, &r.UpdatedAt); err != nil {
+			return nil, err
+		}
+		r.Enabled = enabledInt != 0
+		out = append(out, r)
+	}
+	return out, rows.Err()
+}
+
+// CreateRoutingRule inserts a new normalized routing rule.
+func (s *StatsDB) CreateRoutingRule(r RoutingRule) (*RoutingRule, error) {
+	now := time.Now().Format("2006-01-02 15:04:05")
+	en := 0
+	if r.Enabled {
+		en = 1
+	}
+	res, err := s.db.Exec(`INSERT INTO routing_rules (type, value, outbound, enabled, note, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		r.Type, r.Value, r.Outbound, en, r.Note, now, now)
+	if err != nil {
+		return nil, err
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return nil, err
+	}
+	r.ID = id
+	r.CreatedAt = now
+	r.UpdatedAt = now
+	return &r, nil
+}
+
+// ErrRoutingRuleConflict indicates a stale expected_updated_at or duplicate (type, value) conflict.
+var ErrRoutingRuleConflict = fmt.Errorf("routing rule conflict")
+
+// UpdateRoutingRule updates an existing routing rule by ID.
+// If expectedUpdatedAt is non-empty, the update only succeeds if updated_at matches (optimistic locking).
+func (s *StatsDB) UpdateRoutingRule(r RoutingRule, expectedUpdatedAt ...string) (*RoutingRule, error) {
+	now := time.Now().Format("2006-01-02 15:04:05")
+	en := 0
+	if r.Enabled {
+		en = 1
+	}
+	expected := ""
+	if len(expectedUpdatedAt) > 0 {
+		expected = strings.TrimSpace(expectedUpdatedAt[0])
+	}
+
+	var (
+		res sql.Result
+		err error
+	)
+	if expected != "" {
+		res, err = s.db.Exec(`UPDATE routing_rules
+			SET type = ?, value = ?, outbound = ?, enabled = ?, note = ?, updated_at = ?
+			WHERE id = ? AND updated_at = ?`,
+			r.Type, r.Value, r.Outbound, en, r.Note, now, r.ID, expected)
+	} else {
+		res, err = s.db.Exec(`UPDATE routing_rules
+			SET type = ?, value = ?, outbound = ?, enabled = ?, note = ?, updated_at = ?
+			WHERE id = ?`,
+			r.Type, r.Value, r.Outbound, en, r.Note, now, r.ID)
+	}
+	if err != nil {
+		return nil, err
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return nil, err
+	}
+	if affected == 0 {
+		if expected != "" {
+			var exists int
+			if qerr := s.readDB.QueryRow(`SELECT COUNT(*) FROM routing_rules WHERE id = ?`, r.ID).Scan(&exists); qerr == nil && exists > 0 {
+				return nil, fmt.Errorf("%w: rule was modified concurrently, please refresh", ErrRoutingRuleConflict)
+			}
+		}
+		return nil, sql.ErrNoRows
+	}
+	r.UpdatedAt = now
+	return &r, nil
+}
+
+// DeleteRoutingRule removes a routing rule by ID.
+func (s *StatsDB) DeleteRoutingRule(id int64) (bool, error) {
+	res, err := s.db.Exec(`DELETE FROM routing_rules WHERE id = ?`, id)
+	if err != nil {
+		return false, err
+	}
+	affected, err := res.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	return affected > 0, nil
+}
+
+// BatchInsertRoutingRules inserts multiple rules inside one transaction, skipping duplicates on (type, value).
+func (s *StatsDB) BatchInsertRoutingRules(rules []RoutingRule) (inserted int, skipped int, err error) {
+	if len(rules) == 0 {
+		return 0, 0, nil
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return 0, 0, err
+	}
+	defer tx.Rollback()
+
+	stmt, err := tx.Prepare(`INSERT OR IGNORE INTO routing_rules (type, value, outbound, enabled, note, created_at, updated_at)
+		VALUES (?, ?, ?, ?, ?, ?, ?)`)
+	if err != nil {
+		return 0, 0, err
+	}
+	defer stmt.Close()
+
+	now := time.Now().Format("2006-01-02 15:04:05")
+	for _, r := range rules {
+		en := 0
+		if r.Enabled {
+			en = 1
+		}
+		res, execErr := stmt.Exec(r.Type, r.Value, r.Outbound, en, r.Note, now, now)
+		if execErr != nil {
+			return 0, 0, execErr
+		}
+		aff, _ := res.RowsAffected()
+		if aff > 0 {
+			inserted++
+		} else {
+			skipped++
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, 0, err
+	}
+	return inserted, skipped, nil
+}
+
+// SeedRoutingRulesFromConfig seeds initial routing rules from config.json only once
+// per database (tracked by an explicit marker in retention_config so deleting all rules
+// in the UI will never resurrect seed rules on restart).
+func (s *StatsDB) SeedRoutingRulesFromConfig(rules []RoutingRule) error {
+	if len(rules) == 0 {
+		return nil
+	}
+	var seeded string
+	err := s.db.QueryRow(`SELECT value FROM retention_config WHERE key = 'routing_rules_seeded'`).Scan(&seeded)
+	if err == nil && seeded == "1" {
+		return nil
+	}
+	if err != nil && err != sql.ErrNoRows {
+		return err
+	}
+
+	var count int
+	if err := s.db.QueryRow(`SELECT COUNT(*) FROM routing_rules`).Scan(&count); err != nil {
+		return err
+	}
+	if count == 0 {
+		if _, _, err := s.BatchInsertRoutingRules(rules); err != nil {
+			return err
+		}
+	}
+	_, err = s.db.Exec(`INSERT OR REPLACE INTO retention_config (key, value) VALUES ('routing_rules_seeded', '1')`)
+	return err
+}
+
+// UpsertDailyOutboundStats records aggregated outbound traffic deltas into SQLite.
+func (s *StatsDB) UpsertDailyOutboundStats(date string, deltas map[string]OutboundTrafficSummary) error {
+	if len(deltas) == 0 {
+		return nil
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	stmt, err := tx.Prepare(`INSERT INTO daily_outbound_stats (date, outbound, upload, download, conn_count)
+		VALUES (?, ?, ?, ?, ?)
+		ON CONFLICT(date, outbound) DO UPDATE SET
+			upload     = upload + excluded.upload,
+			download   = download + excluded.download,
+			conn_count = conn_count + excluded.conn_count`)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+
+	for tag, d := range deltas {
+		if d.Upload == 0 && d.Download == 0 && d.ConnCount == 0 {
+			continue
+		}
+		if _, err := stmt.Exec(date, tag, int64(d.Upload), int64(d.Download), int64(d.ConnCount)); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
+// GetTodayOutboundStats returns today's persisted traffic counters keyed by outbound tag.
+func (s *StatsDB) GetTodayOutboundStats() (map[string]OutboundTrafficSummary, error) {
+	today := time.Now().Format("2006-01-02")
+	rows, err := s.readDB.Query(`SELECT outbound, upload, download, conn_count FROM daily_outbound_stats WHERE date = ?`, today)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := make(map[string]OutboundTrafficSummary)
+	for rows.Next() {
+		var tag string
+		var up, down, conns int64
+		if err := rows.Scan(&tag, &up, &down, &conns); err != nil {
+			return nil, err
+		}
+		out[tag] = OutboundTrafficSummary{
+			Upload:    uint64(max(up, 0)),
+			Download:  uint64(max(down, 0)),
+			ConnCount: uint64(max(conns, 0)),
+		}
+	}
+	return out, rows.Err()
 }

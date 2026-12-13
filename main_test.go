@@ -245,6 +245,7 @@ func TestCompressionMiddlewareSkipsConnectAndPreservesHijacker(t *testing.T) {
 }
 
 func TestRelayTunnelServerEOFUnblocksIdleClientAndExits(t *testing.T) {
+	// Simulate client <-> proxy TCP connection and proxy <-> CDN server TCP connection
 	clientLn, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("listen client: %v", err)
@@ -257,6 +258,7 @@ func TestRelayTunnelServerEOFUnblocksIdleClientAndExits(t *testing.T) {
 	}
 	defer serverLn.Close()
 
+	// Video player connects to proxy, sends a request, and then ONLY reads (never closes write side until EOF, or stays silent)
 	playerEOFSeen := make(chan time.Duration, 1)
 	zombieClientHold := make(chan struct{})
 	defer close(zombieClientHold)
@@ -274,9 +276,11 @@ func TestRelayTunnelServerEOFUnblocksIdleClientAndExits(t *testing.T) {
 		_, _ = io.ReadAll(playerConn)
 		playerEOFSeen <- time.Since(start)
 
+		// Intentionally do NOT close playerConn immediately to simulate a pooled/zombie client socket
 		<-zombieClientHold
 	}()
 
+	// Target CDN reads request, sends video payload, then closes connection first
 	const videoChunk = "VIDEO_SEGMENT_PAYLOAD_DATA"
 	go func() {
 		cdnConn, err := serverLn.Accept()
@@ -307,6 +311,7 @@ func TestRelayTunnelServerEOFUnblocksIdleClientAndExits(t *testing.T) {
 		relayDone <- [2]uint64{up, down}
 	}()
 
+	// 1. Player must see EOF immediately (not hang waiting for player timeout)
 	select {
 	case d := <-playerEOFSeen:
 		if d > 500*time.Millisecond {
@@ -316,6 +321,7 @@ func TestRelayTunnelServerEOFUnblocksIdleClientAndExits(t *testing.T) {
 		t.Fatalf("deadlock: player never received EOF when upstream server closed first")
 	}
 
+	// 2. Even though zombie client never closed its write half, relayTunnel must exit cleanly right after halfCloseTimeout (150ms)
 	select {
 	case counts := <-relayDone:
 		if counts[1] != uint64(len(videoChunk)) {
@@ -330,11 +336,12 @@ func TestBufferSizeCapAndExtractTCPConn(t *testing.T) {
 	prx := &Proxy{
 		Config: &Config{},
 	}
-	prx.Config.Server.Performance.BufferSize = 1048576
+	prx.Config.Server.Performance.BufferSize = 1048576 // 1MB legacy config
 	if got := prx.getBufferSize(); got != MaxCopyBufferSize {
 		t.Fatalf("expected oversized buffer_size to cap at %d, got %d", MaxCopyBufferSize, got)
 	}
 
+	// Verify extractTCPConn unwraps *tls.Conn
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("listen: %v", err)
